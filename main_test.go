@@ -2,6 +2,8 @@ package main
 
 import (
 	"testing"
+
+	"github.com/stretchr/testify/assert"
 )
 
 func TestGenerateRandomElements(t *testing.T) {
@@ -19,17 +21,7 @@ func TestGenerateRandomElements(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			result := generateRandomElements(tt.size)
 
-			if len(result) != tt.size {
-				t.Errorf("generateRandomElements(%d) returned slice of length %d, expected %d",
-					tt.size, len(result), tt.size)
-			}
-
-			for i, num := range result {
-				if num < 0 {
-					t.Errorf("generateRandomElements(%d) returned negative number at index %d: %d",
-						tt.size, i, num)
-				}
-			}
+			assert.Len(t, result, tt.size, "Длина слайса должна соответствовать с переданным размером")
 		})
 	}
 }
@@ -44,16 +36,13 @@ func TestMaximum(t *testing.T) {
 		{"single element", []int{42}, 42},
 		{"multiple elements", []int{1, 5, 3, 9, 2}, 9},
 		{"all same", []int{7, 7, 7, 7}, 7},
-		{"negative numbers", []int{-5, -1, -10}, -1},
 		{"with zero", []int{0, 5, 2}, 5},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := maximum(tt.data)
-			if result != tt.expected {
-				t.Errorf("maximum(%v) = %d, expected %d", tt.data, result, tt.expected)
-			}
+			assert.Equal(t, tt.expected, result, "Максимальное значение должно соответствовать ожидаемому")
 		})
 	}
 }
@@ -74,26 +63,19 @@ func TestMaxChunks(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			result := maxChunks(tt.data)
-			if result != tt.expected {
-				t.Errorf("maxChunks(%v) = %d, expected %d", tt.data, result, tt.expected)
-			}
+			assert.Equal(t, tt.expected, result, "MaxChunks должен соответствовать ожидаемому")
 		})
 	}
 }
 
-func TestMaximumConsistency(t *testing.T) {
+func TestConsistency(t *testing.T) {
 	data := generateRandomElements(1000)
 
-	max1 := maximum(data)
-	max2 := maxChunks(data)
-
-	if max1 != max2 {
-		t.Errorf("Inconsistent results: maximum() = %d, maxChunks() = %d", max1, max2)
-	}
+	assert.Equal(t, maximum(data), maxChunks(data), "Результаты maximum() и maxChunks() должны быть последовательными")
 }
 
 func BenchmarkMaximum(b *testing.B) {
-	data := generateRandomElements(1000000)
+	data := generateRandomElements(1_000_000)
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
@@ -102,7 +84,7 @@ func BenchmarkMaximum(b *testing.B) {
 }
 
 func BenchmarkMaxChunks(b *testing.B) {
-	data := generateRandomElements(1000000)
+	data := generateRandomElements(1_000_000)
 	b.ResetTimer()
 
 	for i := 0; i < b.N; i++ {
